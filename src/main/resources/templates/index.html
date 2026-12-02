@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <title>Новини</title>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 900px; margin: 20px auto; padding: 0 15px; line-height: 1.5; }
+        .box { border: 1px solid #ccc; padding: 15px; margin-bottom: 20px; border-radius: 6px; background: #ffffff; }
+        .news-item { border-bottom: 1px solid #ddd; padding: 12px 0; }
+        .news-item:last-child { border-bottom: none; }
+        .badge { background: #0056b3; color: #ffffff; padding: 2px 8px; border-radius: 4px; font-size: 0.85em; }
+        .diag { background: #ffffff; border-color: #0056b3; font-size: 0.9em; }
+        input, textarea, button { padding: 6px 10px; margin: 4px 0; }
+        .categories a { margin-right: 10px; text-decoration: none; color: #0056b3; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+<h1>Новини</h1>
+
+<!-- Демонстрація роботи Spring Beans (Singleton vs Prototype) -->
+<div class="box diag">
+    <strong>Діагностика Spring Beans:</strong><br/>
+    <span th:text="${beansInfo}"></span>
+</div>
+
+<!-- Сценарій Користувача: Фільтрація за категоріями та пошук -->
+<div class="box">
+    <h3>Панель користувача: пошук та фільтрація</h3>
+    <div class="categories">
+        <span>Категорії: </span>
+        <a th:href="@{/}">Усі</a>
+        <a th:each="cat : ${categories}"
+           th:href="@{/(category=${cat})}"
+           th:text="${cat}">Категорія</a>
+    </div>
+
+    <form th:action="@{/}" method="get" style="margin-top: 10px;">
+        <input type="text" name="keyword" placeholder="Введіть ключове слово..." required/>
+        <button type="submit">Шукати</button>
+    </form>
+</div>
+
+<!-- Відображення списку новин -->
+<div class="box">
+    <h3 th:text="${activeFilter}">Усі новини</h3>
+    <div th:if="${#lists.isEmpty(newsList)}">
+        <p>Новин за вашим запитом не знайдено.</p>
+    </div>
+    <div th:each="item : ${newsList}" class="news-item">
+        <div>
+            <span class="badge" th:text="${item.category}">Категорія</span>
+            <small th:text="${item.date}">Дата</small>
+        </div>
+        <h4 style="margin: 6px 0;" th:text="${newsService.formatNewsTitle(item)}">Заголовок</h4>
+        <p style="margin: 0;" th:text="${item.content}">Текст новини</p>
+    </div>
+</div>
+
+<!-- Сценарій Адміністратора: Створення новин -->
+<div class="box">
+    <h3>Панель адміністратора: додати новину</h3>
+    <form th:action="@{/admin/news}" method="post">
+        <div>
+            <input type="text" name="title" placeholder="Заголовок новини" style="width: 60%;" required/>
+        </div>
+        <div>
+            <input type="text" name="category" placeholder="Категорія" style="width: 60%;" required/>
+        </div>
+        <div>
+            <textarea name="content" rows="3" placeholder="Текст новини..." style="width: 60%;" required></textarea>
+        </div>
+        <button type="submit">Опублікувати новину</button>
+    </form>
+</div>
+
+</body>
+</html>
