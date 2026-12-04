@@ -4,14 +4,22 @@
     <meta charset="UTF-8">
     <title>Новини</title>
     <style>
-        body { font-family: Arial, sans-serif; max-width: 900px; margin: 20px auto; padding: 0 15px; line-height: 1.5; }
-        .box { border: 1px solid #ccc; padding: 15px; margin-bottom: 20px; border-radius: 6px; background: #ffffff; }
-        .news-item { border-bottom: 1px solid #ddd; padding: 12px 0; }
+        body { font-family: Arial, sans-serif; max-width: 920px; margin: 20px auto; padding: 0 15px; line-height: 1.5; background: #ffffff; }
+        .box { border: 1px solid #d0d7de; padding: 16px; margin-bottom: 20px; border-radius: 8px; background: #ffffff; }
+        .news-item { border-bottom: 1px solid #ffffff; padding: 14px 0; }
         .news-item:last-child { border-bottom: none; }
-        .badge { background: #0056b3; color: #ffffff; padding: 2px 8px; border-radius: 4px; font-size: 0.85em; }
-        .diag { background: #ffffff; border-color: #0056b3; font-size: 0.9em; }
-        input, textarea, button { padding: 6px 10px; margin: 4px 0; }
-        .categories a { margin-right: 10px; text-decoration: none; color: #0056b3; font-weight: bold; }
+        .badge { background: #0969da; color: #fff; padding: 2px 8px; border-radius: 4px; font-size: 0.85em; }
+        .badge-new { background: #1a7f37; color: #fff; padding: 2px 8px; border-radius: 4px; font-size: 0.8em; margin-left: 6px; }
+        .diag { background: #ffffff; border-color: #99c2ff; font-size: 0.9em; }
+        input, textarea, button { padding: 7px 10px; margin: 5px 0; border: 1px solid #cbd5e1; border-radius: 4px; }
+        button { background: #0969da; color: #fff; border: none; cursor: pointer; font-weight: bold; }
+        button:hover { background: #0550ae; }
+        .categories a { margin-right: 12px; text-decoration: none; color: #0969da; font-weight: bold; }
+        .categories a:hover { text-decoration: underline; }
+        .badge-KPI { background: #1a7f37; }
+        .badge-tech { background: #0969da; }
+        .badge-economy { background: #9a6700; }
+        .badge-default { background: #57606a; }
     </style>
 </head>
 <body>
@@ -28,7 +36,7 @@
 <div class="box">
     <h3>Панель користувача: пошук та фільтрація</h3>
     <div class="categories">
-        <span>Категорії: </span>
+        <span>Категорії:</span>
         <a th:href="@{/}">Усі</a>
         <a th:each="cat : ${categories}"
            th:href="@{/(category=${cat})}"
@@ -36,28 +44,49 @@
     </div>
 
     <form th:action="@{/}" method="get" style="margin-top: 10px;">
-        <input type="text" name="keyword" placeholder="Введіть ключове слово..." required/>
+        <input type="text"
+               name="keyword"
+               placeholder="Введіть ключове слово..."
+               th:value="${keyword ?: ''}"/>
         <button type="submit">Шукати</button>
+        <a th:if="${keyword != null and !#strings.isEmpty(keyword)}"
+           th:href="@{/}"
+           style="margin-left: 8px;">Скинути пошук</a>
     </form>
 </div>
 
 <!-- Відображення списку новин -->
 <div class="box">
-    <h3 th:text="${activeFilter}">Усі новини</h3>
+    <h3 th:text="${activeFilter ?: 'Усі новини'}">Усі новини</h3>
+    <div th:unless="${#lists.isEmpty(newsList)}">
+        <div th:each="item : ${newsList}" class="news-item">
+            <div>
+                <th:block th:switch="${item.category}">
+                    <span th:case="'КПІ'" class="badge badge-KPI" th:text="${item.category}">КПІ</span>
+                    <span th:case="'Технології'" class="badge badge-tech" th:text="${item.category}">Технології</span>
+                    <span th:case="'Економіка'" class="badge badge-economy" th:text="${item.category}">Економіка</span>
+                    <span th:case="*" class="badge badge-default" th:text="${item.category ?: 'Інше'}">Категорія</span>
+                </th:block>
+
+                <span th:if="${item.date != null and item.date.equals(today)}" class="badge-new">
+                    Сьогодні
+                </span>
+
+                <small style="margin-left: 8px; color: #57606a;"
+                       th:text="${item.date}">Дата</small>
+            </div>
+
+
+            <h4 style="margin: 6px 0;" th:text="${newsService.formatNewsTitle(item)}">Заголовок</h4>
+            <p style="margin: 0;" th:text="${item.content}">Текст новини</p>
+        </div>
+    </div>
     <div th:if="${#lists.isEmpty(newsList)}">
         <p>Новин за вашим запитом не знайдено.</p>
     </div>
-    <div th:each="item : ${newsList}" class="news-item">
-        <div>
-            <span class="badge" th:text="${item.category}">Категорія</span>
-            <small th:text="${item.date}">Дата</small>
-        </div>
-        <h4 style="margin: 6px 0;" th:text="${newsService.formatNewsTitle(item)}">Заголовок</h4>
-        <p style="margin: 0;" th:text="${item.content}">Текст новини</p>
-    </div>
 </div>
 
-<!-- Сценарій Адміністратора: Створення новин -->
+<!-- Сценарій Адміністратора: створення новини -->
 <div class="box">
     <h3>Панель адміністратора: додати новину</h3>
     <form th:action="@{/admin/news}" method="post">

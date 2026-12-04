@@ -8,6 +8,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
+import java.time.LocalDate;
 import java.util.List;
 
 @Controller
@@ -19,7 +20,6 @@ public class NewsController {
         this.newsService = newsService;
     }
 
-    //Перегляд усіх новин, фільтрація та пошук
     @GetMapping("/")
     public String viewNews(
             @RequestParam(required = false) String category,
@@ -34,7 +34,7 @@ public class NewsController {
             activeFilter = "Категорія: " + category;
         } else if (keyword != null && !keyword.isBlank()) {
             newsList = newsService.searchNews(keyword);
-            activeFilter = "Пошук за словом: \"" + keyword + "\"";
+            activeFilter = "Пошук за ключовими словами: \"" + keyword + "\"";
         } else {
             newsList = newsService.getAllNews();
             activeFilter = "Усі новини";
@@ -45,11 +45,12 @@ public class NewsController {
         model.addAttribute("activeFilter", activeFilter);
         model.addAttribute("newsService", newsService);
         model.addAttribute("beansInfo", newsService.getBeansDiagnosticInfo());
+        model.addAttribute("keyword", keyword);
+        model.addAttribute("today", LocalDate.now());
 
         return "index";
     }
 
-    // Створення нової новини
     @PostMapping("/admin/news")
     public String addNews(
             @RequestParam String title,
