@@ -4,16 +4,15 @@ import com.example.news_portal.model.News;
 import org.springframework.stereotype.Repository;
 
 import java.time.LocalDate;
-import java.util.ArrayList;
-import java.util.List;
+import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicLong;
-import java.util.stream.Collectors;
 
 @Repository
 public class NewsRepository {
 
-    private final List<News> storage = new ArrayList<>();
-    private final AtomicLong idGenerator = new AtomicLong(1);
+    private final Map<Long, News> store = new ConcurrentHashMap<>();
+    private final AtomicLong idSeq = new AtomicLong(1);
 
     public NewsRepository() {
         // Початкові дані (Stub)
@@ -24,37 +23,29 @@ public class NewsRepository {
     }
 
     public List<News> findAll() {
-        return new ArrayList<>(storage);
+        return new ArrayList<>(store.values());
     }
 
-    public List<News> findByCategory(String category) {
-        return storage.stream()
-                .filter(n -> n.getCategory().equalsIgnoreCase(category))
-                .collect(Collectors.toList());
+    public Optional<News> findById(Long id) {
+        return Optional.ofNullable(store.get(id));
     }
 
-    public List<News> searchByKeyword(String keyword) {
-        String lower = keyword.toLowerCase();
-        return storage.stream()
-                .filter(n -> n.getTitle().toLowerCase().contains(lower)
-                        || n.getContent().toLowerCase().contains(lower))
-                .collect(Collectors.toList());
+    public boolean deleteById(Long id) {
+        return store.remove(id) != null;
     }
 
-    public void save(News news) {
+    public boolean existsById(Long id) {
+        return store.containsKey(id);
+    }
+
+    public News save(News news) {
         if (news.getId() == null) {
-            news.setId(idGenerator.getAndIncrement());
+            news.setId(idSeq.getAndIncrement());
         }
         if (news.getDate() == null) {
             news.setDate(LocalDate.now());
         }
-        storage.add(news);
-    }
-
-    public List<String> findAllCategories() {
-        return storage.stream()
-                .map(News::getCategory)
-                .distinct()
-                .collect(Collectors.toList());
+        store.put(news.getId(), news);
+        return news;
     }
 }

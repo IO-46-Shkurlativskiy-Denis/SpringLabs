@@ -7,7 +7,9 @@ import org.springframework.context.ApplicationContext;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
+import java.util.Comparator;
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Service
 public class NewsService {
@@ -34,7 +36,9 @@ public class NewsService {
 
     //перегляд усіх новин
     public List<News> getAllNews() {
-        return newsRepository.findAll();
+        return newsRepository.findAll().stream()
+                .sorted(Comparator.comparing(News::getId))
+                .collect(Collectors.toList());
     }
 
     //перегляд новин вказаної категорії
@@ -42,7 +46,11 @@ public class NewsService {
         if (category == null || category.isBlank()) {
             return getAllNews();
         }
-        return newsRepository.findByCategory(category);
+        String targetCategory = category.trim();
+        return newsRepository.findAll().stream()
+                .sorted(Comparator.comparing(News::getId))
+                .filter(n -> n.getCategory() != null && n.getCategory().equalsIgnoreCase(targetCategory))
+                .collect(Collectors.toList());
     }
 
     //пошук новин за ключовими словами
@@ -50,7 +58,12 @@ public class NewsService {
         if (keyword == null || keyword.isBlank()) {
             return getAllNews();
         }
-        return newsRepository.searchByKeyword(keyword);
+        String lower = keyword.trim().toLowerCase();
+        return newsRepository.findAll().stream()
+                .sorted(Comparator.comparing(News::getId))
+                .filter(n -> (n.getTitle() != null && n.getTitle().toLowerCase().contains(lower))
+                        || (n.getContent() != null && n.getContent().toLowerCase().contains(lower)))
+                .collect(Collectors.toList());
     }
 
     //створення новини
@@ -60,7 +73,11 @@ public class NewsService {
     }
 
     public List<String> getCategories() {
-        return newsRepository.findAllCategories();
+        return newsRepository.findAll().stream()
+                .map(News::getCategory)
+                .filter(cat -> cat != null && !cat.isBlank())
+                .distinct()
+                .collect(Collectors.toList());
     }
 
     // Демонстрація роботи Singleton та Prototype бінів
